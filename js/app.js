@@ -32,7 +32,7 @@
       try {
         localStorage.setItem("dokukaki-theme", next);
       } catch (err) {
-        /* 保存できなくても切り替え自体は有効 */
+        /* 💾 保存できなくても切り替え自体は有効 */
       }
     });
   }
@@ -249,7 +249,7 @@ $("clearSaveBtn").addEventListener("click", () => {
     try {
       localStorage.removeItem(currentStorageKey());
     } catch (err) {
-      /* 消せなくても続行 */
+      /* 🧹 消せなくても続行 */
     }
   }
   pages.forEach((page, i) => {
