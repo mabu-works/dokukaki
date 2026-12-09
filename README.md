@@ -4,7 +4,7 @@ PDFや画像（PNG/JPG）を開いて、その場で手書きやテキストで�
 
 | 項目 | 内容 |
 |---|---|
-| バージョン | 1.1.0 |
+| バージョン | 1.1.1 |
 | 状態 | 公開中 |
 | 公開先 | [dokukaki.vercel.app](https://dokukaki.vercel.app) |
 | 実装 | HTML / CSS / JavaScript ＋ 同梱 pdf.js（静的サイト） |
@@ -46,17 +46,17 @@ PDFや画像（PNG/JPG）を開いて、その場で手書きやテキストで�
 - PDF書き出しは同梱の最小PDFライター（`lib/pdfwriter.js`）で行います。合成済みページを JPEG 化して1ページ1画像として埋め込む方式で、外部ライブラリ・外部 CDN には依存しません。
 - DOM に触れない純粋ロジック（ファイル識別・履歴スタック・保存データ整形）は `lib/core.js` に切り出し、単体テスト（`tests/`、`npm test`）で固定しています。
 - 自動保存のキーは `dokukaki:<ファイル名>:<サイズ>:<最終更新日時>` です。保存先は同一ブラウザの localStorage のみで、外部には送信されません。
-- Service Worker（sw.js）が同一オリジンの GET をキャッシュします（キャッシュ名: dokukaki-v2、pdf.js・pdfwriter.js・core.js を含む）。
+- Service Worker（sw.js）が同一オリジンの GET をキャッシュします（キャッシュ名: dokukaki-v3、pdf.js・pdfwriter.js・core.js を含む）。
 
 ## 📁 ファイル構成
 
 | パス | 役割 |
 |---|---|
 | `index.html` | ページ本体 |
-| `app.js` | 表示・書き込み・書き出しの動作ロジック |
-| `style.css` | スタイル |
+| `js/app.js` | 表示・書き込み・書き出しの動作ロジック |
+| `css/style.css` | スタイル |
 | `lib/` | 同梱ライブラリ（pdf.js、最小PDFライター `pdfwriter.js`、純粋ロジック `core.js`） |
-| `sw.js` | Service Worker（キャッシュ名: dokukaki-v2） |
+| `sw.js` | Service Worker（キャッシュ名: dokukaki-v3） |
 | `manifest.webmanifest` | PWA マニフェスト |
 | `icons/` | アイコン |
 | `tests/` | 単体テスト（`npm test`） |

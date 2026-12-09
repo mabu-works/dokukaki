@@ -2,6 +2,14 @@
 
 更新履歴はこのファイルに記録します。
 
+## v1.1.1（2026-12-09）
+
+### 変更
+
+- コード整形の基準を新設（`.editorconfig` / `.prettierrc.json`：インデント2スペース、LF、ダブルクォート、printWidth 100）し、全コードファイル（HTML/CSS/JS/JSON）に一貫適用。同梱の minified ライブラリ（`lib/pdf.min.js` / `lib/pdf.worker.min.js`）は `.prettierignore` で対象外とした。
+- ディレクトリ構造を見直し、`style.css` → `css/style.css`、`app.js` → `js/app.js` へ移設（姉妹サイト amidaya / chibigame と同じ型）。index.html・sw.js・package.json・テスト・ドキュメントの全参照を追随させ、公開URLは変更なし。
+- Service Workerのキャッシュ名を dokukaki-v3 に更新。機能・挙動は v1.1.0 から変更なし。
+
 ## v1.1.0（2026-12-09）
 
 ### 変更

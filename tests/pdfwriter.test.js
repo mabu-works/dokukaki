@@ -13,7 +13,7 @@ function fakeJpeg(seed) {
 function page(overrides) {
   return Object.assign(
     { jpeg: fakeJpeg(1), pxW: 200, pxH: 100, ptW: 595.28, ptH: 841.89 },
-    overrides || {}
+    overrides || {},
   );
 }
 
@@ -71,7 +71,7 @@ test("xref の startxref が xref 表を指し、各オフセットが obj 開�
     assert.strictEqual(
       text.slice(offset, offset + String(n).length + 6),
       n + " 0 obj",
-      "オブジェクト " + n + " のオフセット"
+      "オブジェクト " + n + " のオフセット",
     );
   }
 });

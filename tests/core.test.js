@@ -100,11 +100,18 @@ test("履歴: clear で空になる", () => {
 test("buildSaveData は保存形をそのまま作り、pages を複製する", () => {
   const pages = ["data:a", null];
   const data = Core.buildSaveData({
-    fileKey: "a.pdf:1:2", fileName: "a.pdf", currentPage: 1, savedAt: 999, pages
+    fileKey: "a.pdf:1:2",
+    fileName: "a.pdf",
+    currentPage: 1,
+    savedAt: 999,
+    pages,
   });
   assert.deepStrictEqual(data, {
-    fileKey: "a.pdf:1:2", fileName: "a.pdf", currentPage: 1, savedAt: 999,
-    pages: ["data:a", null]
+    fileKey: "a.pdf:1:2",
+    fileName: "a.pdf",
+    currentPage: 1,
+    savedAt: 999,
+    pages: ["data:a", null],
   });
   pages.push("data:b");
   assert.strictEqual(data.pages.length, 2);
@@ -123,7 +130,7 @@ test("planRestore は範囲内の注釈と現在ページだけを計画する",
   const plan = Core.planRestore(saved, 3);
   assert.deepStrictEqual(plan.annotations, [
     { index: 0, dataURL: "d0" },
-    { index: 2, dataURL: "d2" }
+    { index: 2, dataURL: "d2" },
   ]);
   assert.strictEqual(plan.currentPage, 2);
 });

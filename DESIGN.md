@@ -12,7 +12,7 @@ PDF／画像（PNG/JPG）をブラウザ内で開き、ページごとに手書�
 
 - `index.html` — 画面本体（開く／ツール／ビューア／ページ一覧／
   プレゼン・書き出し・保存のカード群、スライドショー層）
-- `app.js` — 画面と Canvas に触れる動作ロジックすべて
+- `js/app.js` — 画面と Canvas に触れる動作ロジックすべて
 - `lib/pdf.min.js` / `lib/pdf.worker.min.js` — 同梱 pdf.js 3.11.174
   （バイナリ、そのまま引き継ぎ）
 - `lib/pdfwriter.js` — 最小 PDF ライター。合成済みページを JPEG として

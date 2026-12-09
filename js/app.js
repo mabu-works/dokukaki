@@ -16,7 +16,11 @@
 
   var theme = rootEl.getAttribute("data-theme");
   if (theme !== "light" && theme !== "dark") {
-    try { theme = localStorage.getItem("dokukaki-theme"); } catch (err) { theme = null; }
+    try {
+      theme = localStorage.getItem("dokukaki-theme");
+    } catch (err) {
+      theme = null;
+    }
   }
   applyTheme(theme === "light" ? "light" : "dark");
 
@@ -25,7 +29,11 @@
     toggleBtn.addEventListener("click", function () {
       var next = rootEl.getAttribute("data-theme") === "light" ? "dark" : "light";
       applyTheme(next);
-      try { localStorage.setItem("dokukaki-theme", next); } catch (err) { /* 保存できなくても切り替え自体は有効 */ }
+      try {
+        localStorage.setItem("dokukaki-theme", next);
+      } catch (err) {
+        /* 保存できなくても切り替え自体は有効 */
+      }
     });
   }
 })();
@@ -215,12 +223,13 @@ function saveNow() {
       fileName: fileName,
       currentPage: currentPage,
       savedAt: Date.now(),
-      pages: pages.map((_, i) => (isAnnotBlank(i) ? null : annotDataURL(i)))
+      pages: pages.map((_, i) => (isAnnotBlank(i) ? null : annotDataURL(i))),
     });
     localStorage.setItem(currentStorageKey(), JSON.stringify(data));
   } catch (err) {
     // 📝 容量超過などは無視（書き込み自体は継続できる）
-    actionMsg.textContent = "自動保存に失敗しました（ブラウザの保存容量を超えた可能性があります）。";
+    actionMsg.textContent =
+      "自動保存に失敗しました（ブラウザの保存容量を超えた可能性があります）。";
   }
 }
 
@@ -237,7 +246,11 @@ function loadSaved() {
 // 🧹 保存した書き込みと現在の書き込みをすべて消す
 $("clearSaveBtn").addEventListener("click", () => {
   if (fileKey) {
-    try { localStorage.removeItem(currentStorageKey()); } catch (err) { /* 消せなくても続行 */ }
+    try {
+      localStorage.removeItem(currentStorageKey());
+    } catch (err) {
+      /* 消せなくても続行 */
+    }
   }
   pages.forEach((page, i) => {
     const ctx = page.annot.getContext("2d");
@@ -321,7 +334,9 @@ async function openFile(file) {
 
   fileInfo.textContent = fileName + "（" + pages.length + "ページ）";
   loadMsg.textContent = restored ? "保存されていた書き込みを復元しました。" : "読み込みました。";
-  ["toolbarCard", "viewerCard", "thumbsCard", "actionsCard"].forEach((id) => { $(id).hidden = false; });
+  ["toolbarCard", "viewerCard", "thumbsCard", "actionsCard"].forEach((id) => {
+    $(id).hidden = false;
+  });
   buildThumbs();
   showPage(currentPage);
 }
@@ -348,7 +363,7 @@ async function loadPdf(file) {
       width: base.width,
       height: base.height,
       ptW: original.width,
-      ptH: original.height
+      ptH: original.height,
     });
   }
   pages = loaded;
@@ -368,14 +383,16 @@ function loadImageFile(file) {
         ctx.drawImage(img, 0, 0);
         // 📄 画像は 150dpi 相当のページ寸法（pt）で PDF 化する
         const points = Core.imagePagePoints(img.naturalWidth, img.naturalHeight);
-        pages = [{
-          base: base,
-          annot: makeCanvas(base.width, base.height),
-          width: base.width,
-          height: base.height,
-          ptW: points.ptW,
-          ptH: points.ptH
-        }];
+        pages = [
+          {
+            base: base,
+            annot: makeCanvas(base.width, base.height),
+            width: base.width,
+            height: base.height,
+            ptW: points.ptW,
+            ptH: points.ptH,
+          },
+        ];
         URL.revokeObjectURL(url);
         resolve();
       } catch (err) {
@@ -405,7 +422,7 @@ function showPage(index) {
   baseCtx.clearRect(0, 0, page.width, page.height);
   baseCtx.drawImage(page.base, 0, 0);
   syncAnnotToView();
-  pageInfo.textContent = (currentPage + 1) + " / " + pages.length;
+  pageInfo.textContent = currentPage + 1 + " / " + pages.length;
   $("prevBtn").disabled = currentPage === 0;
   $("nextBtn").disabled = currentPage === pages.length - 1;
   refreshUndoRedoButtons();
@@ -441,7 +458,7 @@ function buildThumbs() {
     const canvas = document.createElement("canvas");
     const label = document.createElement("span");
     label.className = "thumb-label";
-    label.textContent = (i + 1) + "ページ";
+    label.textContent = i + 1 + "ページ";
     button.appendChild(canvas);
     button.appendChild(label);
     button.addEventListener("click", () => showPage(i));
@@ -456,13 +473,17 @@ function buildThumbs() {
 document.querySelectorAll(".tool-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     tool = btn.dataset.tool;
-    document.querySelectorAll(".tool-btn").forEach((b) => b.classList.toggle("is-active", b === btn));
+    document
+      .querySelectorAll(".tool-btn")
+      .forEach((b) => b.classList.toggle("is-active", b === btn));
     textInputRow.hidden = tool !== "text";
     if (tool === "text") textInput.focus();
   });
 });
 
-sizeInput.addEventListener("input", () => { sizeValue.textContent = sizeInput.value; });
+sizeInput.addEventListener("input", () => {
+  sizeValue.textContent = sizeInput.value;
+});
 
 // 📍 ポインタ位置を表示用 Canvas の座標に変換する
 function canvasPos(event) {
@@ -471,7 +492,7 @@ function canvasPos(event) {
   const scaleY = annotCanvas.height / rect.height;
   return {
     x: (event.clientX - rect.left) * scaleX,
-    y: (event.clientY - rect.top) * scaleY
+    y: (event.clientY - rect.top) * scaleY,
   };
 }
 
@@ -591,7 +612,10 @@ function exportBaseName() {
 
 $("exportCurrentBtn").addEventListener("click", () => {
   if (pages.length === 0) return;
-  downloadCanvas(compositeCanvas(currentPage), exportBaseName() + "-p" + (currentPage + 1) + ".png");
+  downloadCanvas(
+    compositeCanvas(currentPage),
+    exportBaseName() + "-p" + (currentPage + 1) + ".png",
+  );
   actionMsg.textContent = "現在のページを PNG で書き出しました。";
 });
 
@@ -603,7 +627,10 @@ $("exportAllBtn").addEventListener("click", () => {
       downloadCanvas(compositeCanvas(i), exportBaseName() + "-p" + (i + 1) + ".png");
     }, i * 350);
   });
-  actionMsg.textContent = "全ページを PNG で書き出します（" + pages.length + "件）。ブラウザによっては複数ダウンロードの許可が必要です。";
+  actionMsg.textContent =
+    "全ページを PNG で書き出します（" +
+    pages.length +
+    "件）。ブラウザによっては複数ダウンロードの許可が必要です。";
 });
 
 // ==========================================
@@ -621,7 +648,8 @@ function canvasToJpegBytes(canvas) {
 $("exportPdfBtn").addEventListener("click", async () => {
   if (pages.length === 0) return;
   if (!window.PdfWriter) {
-    actionMsg.textContent = "PDF生成モジュールが読み込めませんでした。ページを再読み込みしてください。";
+    actionMsg.textContent =
+      "PDF生成モジュールが読み込めませんでした。ページを再読み込みしてください。";
     return;
   }
   const btn = $("exportPdfBtn");
@@ -638,7 +666,7 @@ $("exportPdfBtn").addEventListener("click", async () => {
         pxW: composite.width,
         pxH: composite.height,
         ptW: pages[i].ptW || fallback.ptW,
-        ptH: pages[i].ptH || fallback.ptH
+        ptH: pages[i].ptH || fallback.ptH,
       });
     }
     const pdfBytes = window.PdfWriter.buildPdf(items);
@@ -653,7 +681,8 @@ $("exportPdfBtn").addEventListener("click", async () => {
     setTimeout(() => URL.revokeObjectURL(url), 4000);
     actionMsg.textContent = "全ページを PDF で書き出しました（" + pages.length + " ページ）。";
   } catch (err) {
-    actionMsg.textContent = "PDF の書き出しに失敗しました: " + (err && err.message ? err.message : err);
+    actionMsg.textContent =
+      "PDF の書き出しに失敗しました: " + (err && err.message ? err.message : err);
   } finally {
     btn.disabled = false;
   }
@@ -675,7 +704,7 @@ function drawSlide() {
   slideCanvas.height = composite.height;
   slideCtx.clearRect(0, 0, composite.width, composite.height);
   slideCtx.drawImage(composite, 0, 0);
-  slideInfo.textContent = (slideIndex + 1) + " / " + pages.length;
+  slideInfo.textContent = slideIndex + 1 + " / " + pages.length;
 }
 
 // 🎬 スライドショーを開始する（現在ページから、フルスクリーン）
@@ -732,8 +761,13 @@ document.addEventListener("keydown", (e) => {
   // 🎬 スライドショー中はスライド操作を優先する
   if (slideshowActive) {
     if (e.key === "Escape") endSlideshow();
-    else if (e.key === "ArrowRight" || e.key === " " || e.key === "Enter") { e.preventDefault(); slideNext(); }
-    else if (e.key === "ArrowLeft") { e.preventDefault(); slidePrev(); }
+    else if (e.key === "ArrowRight" || e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      slideNext();
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      slidePrev();
+    }
     return;
   }
   // ⌨️ 通常時は矢印キーでページ移動（入力欄にフォーカスがあるときは除く）

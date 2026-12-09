@@ -1,142 +1,173 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ドクカキ｜ドキュメント書き込みツール</title>
-<meta name="description" content="PDFや画像を開いて、その場で手書き・テキストで書き込めるWebツール。ファイルはブラウザの外に送信されません。">
-<meta name="theme-color" content="#0a0f1c">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
-<script>
-try {
-  var savedTheme = localStorage.getItem("dokukaki-theme");
-  if (savedTheme === "light" || savedTheme === "dark") {
-    document.documentElement.setAttribute("data-theme", savedTheme);
-  }
-} catch (e) { /* テーマ保存が使えない環境ではダークを既定にする */ }
-</script>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<a class="skip-link" href="#main">本文へスキップ</a>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ドクカキ｜ドキュメント書き込みツール</title>
+    <meta
+      name="description"
+      content="PDFや画像を開いて、その場で手書き・テキストで書き込めるWebツール。ファイルはブラウザの外に送信されません。"
+    />
+    <meta name="theme-color" content="#0a0f1c" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon-192.png" type="image/png" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    <script>
+      try {
+        var savedTheme = localStorage.getItem("dokukaki-theme");
+        if (savedTheme === "light" || savedTheme === "dark") {
+          document.documentElement.setAttribute("data-theme", savedTheme);
+        }
+      } catch (e) {
+        /* テーマ保存が使えない環境ではダークを既定にする */
+      }
+    </script>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">本文へスキップ</a>
 
-<header class="site-header">
-  <nav class="topbar" aria-label="サイト">
-    <div class="topbar-in">
-      <a class="brand" href="#top">ドクカキ</a>
-      <span class="nav-note">ファイルはブラウザの外に送信されません</span>
-      <span class="topbar-actions">
-        <button type="button" class="theme-toggle" id="themeToggle" aria-label="テーマ切り替え">ライト</button>
-      </span>
+    <header class="site-header">
+      <nav class="topbar" aria-label="サイト">
+        <div class="topbar-in">
+          <a class="brand" href="#top">ドクカキ</a>
+          <span class="nav-note">ファイルはブラウザの外に送信されません</span>
+          <span class="topbar-actions">
+            <button type="button" class="theme-toggle" id="themeToggle" aria-label="テーマ切り替え">
+              ライト
+            </button>
+          </span>
+        </div>
+      </nav>
+      <div class="hero" id="top">
+        <p class="eyebrow">DOCUMENT ANNOTATION</p>
+        <h1>ドクカキ</h1>
+        <p class="tagline">ドキュメント書き込みツール</p>
+        <p class="privacy-note">
+          ファイルはブラウザの外に送信されません。すべての処理はこの端末の中で行われます。
+        </p>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="card" id="dropCard" aria-labelledby="open-heading">
+        <h2 id="open-heading">ファイルを開く</h2>
+        <div id="dropZone" class="drop-zone" tabindex="0">
+          <p>ここに PDF / PNG / JPG をドラッグ＆ドロップ</p>
+          <p class="note">または</p>
+          <label class="btn btn-primary file-label" for="fileInput">ファイルを選択</label>
+          <input
+            id="fileInput"
+            type="file"
+            accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"
+            hidden
+          />
+        </div>
+        <p id="fileInfo" class="note" aria-live="polite">まだファイルを開いていません。</p>
+        <p id="loadMsg" class="note" aria-live="polite"></p>
+      </section>
+
+      <section class="card" id="toolbarCard" aria-labelledby="toolbar-heading" hidden>
+        <h2 id="toolbar-heading">ツール</h2>
+        <div class="toolbar" role="toolbar" aria-label="書き込みツール">
+          <button class="btn tool-btn is-active" type="button" data-tool="pen">ペン</button>
+          <button class="btn tool-btn" type="button" data-tool="marker">マーカー</button>
+          <button class="btn tool-btn" type="button" data-tool="text">テキスト</button>
+          <button class="btn tool-btn" type="button" data-tool="eraser">消しゴム</button>
+        </div>
+        <div class="tool-options">
+          <label>色 <input id="colorInput" type="color" value="#e03131" /></label>
+          <label
+            >太さ <input id="sizeInput" type="range" min="1" max="20" value="3" />
+            <span id="sizeValue">3</span></label
+          >
+          <button id="undoBtn" class="btn btn-sub" type="button" disabled>元に戻す</button>
+          <button id="redoBtn" class="btn btn-sub" type="button" disabled>やり直し</button>
+        </div>
+        <div id="textInputRow" class="text-input-row" hidden>
+          <input id="textInput" type="text" placeholder="配置するテキストを入力" maxlength="200" />
+          <span class="note">入力後、ページ上をクリック／タップした場所に配置します</span>
+        </div>
+      </section>
+
+      <section class="card" id="viewerCard" aria-labelledby="viewer-heading" hidden>
+        <h2 id="viewer-heading" class="visually-hidden">ページ表示</h2>
+        <div class="pager">
+          <button id="prevBtn" class="btn btn-sub" type="button">← 前へ</button>
+          <span id="pageInfo" class="page-info">- / -</span>
+          <button id="nextBtn" class="btn btn-sub" type="button">次へ →</button>
+        </div>
+        <div id="canvasWrap" class="canvas-wrap">
+          <canvas id="baseCanvas"></canvas>
+          <canvas id="annotCanvas"></canvas>
+        </div>
+        <p class="note">
+          ペン／マーカー／消しゴムはドラッグ、テキストは入力後にクリックで配置します。
+        </p>
+      </section>
+
+      <section class="card" id="thumbsCard" aria-labelledby="thumbs-heading" hidden>
+        <h2 id="thumbs-heading">ページ一覧</h2>
+        <div id="thumbs" class="thumbs"></div>
+      </section>
+
+      <section class="card" id="actionsCard" aria-labelledby="actions-heading" hidden>
+        <h2 id="actions-heading">プレゼン・書き出し・保存</h2>
+        <div class="actions">
+          <button id="slideshowBtn" class="btn btn-primary" type="button">スライドショー</button>
+          <button id="exportCurrentBtn" class="btn btn-sub" type="button">
+            現在のページを PNG で書き出し
+          </button>
+          <button id="exportAllBtn" class="btn btn-sub" type="button">
+            全ページを PNG で書き出し
+          </button>
+          <button id="exportPdfBtn" class="btn btn-sub" type="button">
+            全ページを PDF で書き出し
+          </button>
+          <button id="clearSaveBtn" class="btn btn-sub" type="button">
+            保存した書き込みを消す
+          </button>
+        </div>
+        <p id="actionMsg" class="note" aria-live="polite"></p>
+        <p class="note">
+          書き込みは自動でこのブラウザに保存されます。同じファイルを開き直すと復元されます。
+        </p>
+      </section>
+    </main>
+
+    <div id="slideshow" class="slideshow" role="dialog" aria-label="スライドショー" hidden>
+      <canvas id="slideCanvas"></canvas>
+      <div class="slideshow-bar">
+        <span id="slideInfo">- / -</span>
+        <span>← → キー／クリックで移動、Esc で終了</span>
+        <button id="slideExitBtn" class="btn btn-sub" type="button">終了</button>
+      </div>
     </div>
-  </nav>
-  <div class="hero" id="top">
-    <p class="eyebrow">DOCUMENT ANNOTATION</p>
-    <h1>ドクカキ</h1>
-    <p class="tagline">ドキュメント書き込みツール</p>
-    <p class="privacy-note">ファイルはブラウザの外に送信されません。すべての処理はこの端末の中で行われます。</p>
-  </div>
-</header>
 
-<main id="main">
-  <section class="card" id="dropCard" aria-labelledby="open-heading">
-    <h2 id="open-heading">ファイルを開く</h2>
-    <div id="dropZone" class="drop-zone" tabindex="0">
-      <p>ここに PDF / PNG / JPG をドラッグ＆ドロップ</p>
-      <p class="note">または</p>
-      <label class="btn btn-primary file-label" for="fileInput">ファイルを選択</label>
-      <input id="fileInput" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" hidden>
-    </div>
-    <p id="fileInfo" class="note" aria-live="polite">まだファイルを開いていません。</p>
-    <p id="loadMsg" class="note" aria-live="polite"></p>
-  </section>
+    <footer class="site-footer">
+      <div class="footer-in">
+        <p class="footer-brand">ドクカキ</p>
+        <p class="footer-desc">
+          PDFや画像を開いて、その場で手書き・テキストで書き込めるツール。ファイルはブラウザの外に送信されません。
+        </p>
+        <nav class="footer-nav" aria-label="フッター">
+          <a href="#dropCard">ファイルを開く</a>
+          <a href="#toolbarCard">ツール</a>
+          <a href="#actionsCard">書き出し・保存</a>
+        </nav>
+      </div>
+    </footer>
 
-  <section class="card" id="toolbarCard" aria-labelledby="toolbar-heading" hidden>
-    <h2 id="toolbar-heading">ツール</h2>
-    <div class="toolbar" role="toolbar" aria-label="書き込みツール">
-      <button class="btn tool-btn is-active" type="button" data-tool="pen">ペン</button>
-      <button class="btn tool-btn" type="button" data-tool="marker">マーカー</button>
-      <button class="btn tool-btn" type="button" data-tool="text">テキスト</button>
-      <button class="btn tool-btn" type="button" data-tool="eraser">消しゴム</button>
-    </div>
-    <div class="tool-options">
-      <label>色 <input id="colorInput" type="color" value="#e03131"></label>
-      <label>太さ <input id="sizeInput" type="range" min="1" max="20" value="3"> <span id="sizeValue">3</span></label>
-      <button id="undoBtn" class="btn btn-sub" type="button" disabled>元に戻す</button>
-      <button id="redoBtn" class="btn btn-sub" type="button" disabled>やり直し</button>
-    </div>
-    <div id="textInputRow" class="text-input-row" hidden>
-      <input id="textInput" type="text" placeholder="配置するテキストを入力" maxlength="200">
-      <span class="note">入力後、ページ上をクリック／タップした場所に配置します</span>
-    </div>
-  </section>
-
-  <section class="card" id="viewerCard" aria-labelledby="viewer-heading" hidden>
-    <h2 id="viewer-heading" class="visually-hidden">ページ表示</h2>
-    <div class="pager">
-      <button id="prevBtn" class="btn btn-sub" type="button">← 前へ</button>
-      <span id="pageInfo" class="page-info">- / -</span>
-      <button id="nextBtn" class="btn btn-sub" type="button">次へ →</button>
-    </div>
-    <div id="canvasWrap" class="canvas-wrap">
-      <canvas id="baseCanvas"></canvas>
-      <canvas id="annotCanvas"></canvas>
-    </div>
-    <p class="note">ペン／マーカー／消しゴムはドラッグ、テキストは入力後にクリックで配置します。</p>
-  </section>
-
-  <section class="card" id="thumbsCard" aria-labelledby="thumbs-heading" hidden>
-    <h2 id="thumbs-heading">ページ一覧</h2>
-    <div id="thumbs" class="thumbs"></div>
-  </section>
-
-  <section class="card" id="actionsCard" aria-labelledby="actions-heading" hidden>
-    <h2 id="actions-heading">プレゼン・書き出し・保存</h2>
-    <div class="actions">
-      <button id="slideshowBtn" class="btn btn-primary" type="button">スライドショー</button>
-      <button id="exportCurrentBtn" class="btn btn-sub" type="button">現在のページを PNG で書き出し</button>
-      <button id="exportAllBtn" class="btn btn-sub" type="button">全ページを PNG で書き出し</button>
-      <button id="exportPdfBtn" class="btn btn-sub" type="button">全ページを PDF で書き出し</button>
-      <button id="clearSaveBtn" class="btn btn-sub" type="button">保存した書き込みを消す</button>
-    </div>
-    <p id="actionMsg" class="note" aria-live="polite"></p>
-    <p class="note">書き込みは自動でこのブラウザに保存されます。同じファイルを開き直すと復元されます。</p>
-  </section>
-</main>
-
-<div id="slideshow" class="slideshow" role="dialog" aria-label="スライドショー" hidden>
-  <canvas id="slideCanvas"></canvas>
-  <div class="slideshow-bar">
-    <span id="slideInfo">- / -</span>
-    <span>← → キー／クリックで移動、Esc で終了</span>
-    <button id="slideExitBtn" class="btn btn-sub" type="button">終了</button>
-  </div>
-</div>
-
-<footer class="site-footer">
-  <div class="footer-in">
-    <p class="footer-brand">ドクカキ</p>
-    <p class="footer-desc">PDFや画像を開いて、その場で手書き・テキストで書き込めるツール。ファイルはブラウザの外に送信されません。</p>
-    <nav class="footer-nav" aria-label="フッター">
-      <a href="#dropCard">ファイルを開く</a>
-      <a href="#toolbarCard">ツール</a>
-      <a href="#actionsCard">書き出し・保存</a>
-    </nav>
-  </div>
-</footer>
-
-<script src="lib/pdf.min.js"></script>
-<script src="lib/pdfwriter.js"></script>
-<script src="lib/core.js"></script>
-<script src="app.js"></script>
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
-  });
-}
-</script>
-</body>
+    <script src="lib/pdf.min.js"></script>
+    <script src="lib/pdfwriter.js"></script>
+    <script src="lib/core.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("sw.js").catch(() => {});
+        });
+      }
+    </script>
+  </body>
 </html>
