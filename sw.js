@@ -1,6 +1,6 @@
 // 📦 ドクカキ Service Worker: 殻をキャッシュしてオフライン対応にする
 // キャッシュ名はアプリのバージョンに合わせて更新する（判断記録参照）。
-const CACHE_NAME = "dokukaki-v1";
+const CACHE_NAME = "dokukaki-v2";
 const CORE_ASSETS = [
   "./",
   "./index.html",

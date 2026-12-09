@@ -11,7 +11,7 @@
   function applyTheme(theme) {
     rootEl.setAttribute("data-theme", theme);
     var toggle = document.getElementById("themeToggle");
-    if (toggle) toggle.textContent = theme === "light" ? "☀️" : "🌙";
+    if (toggle) toggle.textContent = theme === "light" ? "ダーク" : "ライト";
   }
 
   var theme = rootEl.getAttribute("data-theme");
